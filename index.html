@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber-neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quantum Calculator - A modern, beautiful, and powerful scientific calculator with dark glassmorphism, dynamic themes, calculation history, and audio feedback.">
+  <meta name="theme-color" content="#0d0f18">
+  <title>Quantum Calculator | Elegant Scientific Web App</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons for crisp UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Background Glow Effects -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Main App Wrapper -->
+  <main class="app-wrapper">
+    <div class="calculator-card" id="calculatorCard">
+      
+      <!-- App Header -->
+      <header class="calculator-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <i class="fa-solid fa-atom fa-spin-pulse" style="--fa-animation-duration: 8s;"></i>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">QUANTUM</h1>
+            <span class="brand-subtitle">CALCULATOR</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Angle Unit Toggle -->
+          <button id="angleToggleBtn" class="pill-btn angle-btn" title="Toggle Angle Mode (Deg/Rad)" aria-label="Toggle Degrees or Radians">
+            <span id="angleModeLabel">DEG</span>
+          </button>
+
+          <!-- Sound FX Toggle -->
+          <button id="soundToggleBtn" class="icon-btn active-sound" title="Toggle Sound FX" aria-label="Toggle Sound">
+            <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+          </button>
+
+          <!-- Theme Selector -->
+          <div class="theme-dropdown-container">
+            <button id="themeMenuBtn" class="icon-btn" title="Switch Theme" aria-label="Switch Theme">
+              <i class="fa-solid fa-palette"></i>
+            </button>
+            <div class="theme-menu" id="themeMenu">
+              <div class="theme-option active" data-theme="cyber-neon">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #00f2fe, #4facfe);"></span>
+                <span>Cyber Neon</span>
+              </div>
+              <div class="theme-option" data-theme="midnight-obsidian">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #8a2387, #e94057, #f27121);"></span>
+                <span>Obsidian Sunset</span>
+              </div>
+              <div class="theme-option" data-theme="aurora-emerald">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #10b981, #06b6d4);"></span>
+                <span>Aurora Emerald</span>
+              </div>
+              <div class="theme-option" data-theme="cosmic-purple">
+                <span class="theme-dot" style="background: linear-gradient(135deg, #a855f7, #ec4899);"></span>
+                <span>Cosmic Violet</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Toggle -->
+          <button id="historyToggleBtn" class="icon-btn history-btn" title="Calculation History (H)" aria-label="Calculation History">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span class="badge" id="historyBadge" style="display: none;">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mode Selector Tabs -->
+      <nav class="mode-nav">
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="tabStandard" data-mode="standard">
+            <i class="fa-solid fa-calculator"></i> Standard
+          </button>
+          <button class="mode-tab" id="tabScientific" data-mode="scientific">
+            <i class="fa-solid fa-square-root-variable"></i> Scientific
+          </button>
+        </div>
+        <div class="memory-indicators" id="memoryIndicators">
+          <span class="mem-tag" id="memActiveTag" title="Value in memory">M</span>
+          <span class="mem-tag" id="degRadTag">DEG</span>
+        </div>
+      </nav>
+
+      <!-- Display Section -->
+      <section class="display-section">
+        <!-- Expression History Row -->
+        <div class="expression-row">
+          <div class="expression-text" id="expressionDisplay" title="Current Expression"></div>
+          <button class="copy-btn" id="copyExprBtn" title="Copy expression" aria-label="Copy expression">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+        </div>
+
+        <!-- Main Active Input / Result Row -->
+        <div class="main-display-row">
+          <div class="display-value" id="mainDisplay">0</div>
+        </div>
+
+        <!-- Quick Info / Feedback Banner -->
+        <div class="display-feedback" id="displayFeedback"></div>
+      </section>
+
+      <!-- Memory Action Bar -->
+      <div class="memory-bar">
+        <button class="mem-btn" data-action="mc" title="Memory Clear">MC</button>
+        <button class="mem-btn" data-action="mr" title="Memory Recall">MR</button>
+        <button class="mem-btn" data-action="m+" title="Memory Add">M+</button>
+        <button class="mem-btn" data-action="m-" title="Memory Subtract">M-</button>
+        <button class="mem-btn" data-action="ms" title="Memory Store">MS</button>
+      </div>
+
+      <!-- Keypad Container -->
+      <div class="keypad-container" id="keypadContainer">
+        
+        <!-- Scientific Functions Panel (Collapsible / Expandable) -->
+        <div class="scientific-keypad" id="scientificKeypad">
+          <button class="key sci-key" data-action="2nd" id="btn2nd" title="Secondary Functions">2<sup>nd</sup></button>
+          <button class="key sci-key" data-action="deg-rad" id="btnDegRadToggle">deg/rad</button>
+          <button class="key sci-key" data-action="sin" data-inv="asin">sin</button>
+          <button class="key sci-key" data-action="cos" data-inv="acos">cos</button>
+          <button class="key sci-key" data-action="tan" data-inv="atan">tan</button>
+
+          <button class="key sci-key" data-action="sinh" data-inv="asinh">sinh</button>
+          <button class="key sci-key" data-action="cosh" data-inv="acosh">cosh</button>
+          <button class="key sci-key" data-action="tanh" data-inv="atanh">tanh</button>
+          <button class="key sci-key" data-action="ln">ln</button>
+          <button class="key sci-key" data-action="log">log</button>
+
+          <button class="key sci-key" data-action="pi" title="Pi (π)">π</button>
+          <button class="key sci-key" data-action="e" title="Euler's Number (e)">e</button>
+          <button class="key sci-key" data-action="power" data-inv="nth-root" title="x to power y">x<sup>y</sup></button>
+          <button class="key sci-key" data-action="square" title="x squared">x²</button>
+          <button class="key sci-key" data-action="sqrt" title="Square root">√x</button>
+
+          <button class="key sci-key" data-action="factorial" title="Factorial">n!</button>
+          <button class="key sci-key" data-action="reciprocal" title="Reciprocal (1/x)">1/x</button>
+          <button class="key sci-key" data-action="exp" title="Exponential (10^x)">10<sup>x</sup></button>
+          <button class="key sci-key" data-action="abs" title="Absolute Value">|x|</button>
+          <button class="key sci-key" data-action="rand" title="Random Number (0-1)">rand</button>
+        </div>
+
+        <!-- Standard Keypad Panel -->
+        <div class="standard-keypad" id="standardKeypad">
+          <!-- Row 1 -->
+          <button class="key action-key clear-key" data-action="all-clear" id="keyAllClear" title="All Clear (Esc)">AC</button>
+          <button class="key action-key delete-key" data-action="backspace" id="keyBackspace" title="Backspace (Bksp)">
+            <i class="fa-solid fa-delete-left"></i>
+          </button>
+          <button class="key action-key bracket-key" data-action="bracket" title="Parentheses ()">()</button>
+          <button class="key action-key" data-action="percent" title="Percentage (%)">%</button>
+          <button class="key op-key" data-action="divide" data-op="÷" title="Divide (/)">÷</button>
+
+          <!-- Row 2 -->
+          <button class="key num-key" data-num="7">7</button>
+          <button class="key num-key" data-num="8">8</button>
+          <button class="key num-key" data-num="9">9</button>
+          <button class="key op-key" data-action="multiply" data-op="×" title="Multiply (*)">×</button>
+
+          <!-- Row 3 -->
+          <button class="key num-key" data-num="4">4</button>
+          <button class="key num-key" data-num="5">5</button>
+          <button class="key num-key" data-num="6">6</button>
+          <button class="key op-key" data-action="subtract" data-op="-" title="Subtract (-)">−</button>
+
+          <!-- Row 4 -->
+          <button class="key num-key" data-num="1">1</button>
+          <button class="key num-key" data-num="2">2</button>
+          <button class="key num-key" data-num="3">3</button>
+          <button class="key op-key" data-action="add" data-op="+" title="Add (+)">+</button>
+
+          <!-- Row 5 -->
+          <button class="key action-key" data-action="plus-minus" title="Negate (+/-)">±</button>
+          <button class="key num-key" data-num="0">0</button>
+          <button class="key num-key" data-num="." title="Decimal point">.</button>
+          <button class="key equals-key" data-action="equals" id="keyEquals" title="Calculate (Enter)">=</button>
+        </div>
+
+      </div>
+
+      <!-- History Drawer Overlay -->
+      <aside class="history-drawer" id="historyDrawer">
+        <div class="history-header">
+          <div class="history-title">
+            <i class="fa-solid fa-clock-rotate-left"></i> History Tape
+          </div>
+          <div class="history-controls">
+            <button class="history-btn-clear" id="clearHistoryBtn" title="Clear all history">
+              <i class="fa-solid fa-trash-can"></i> Clear
+            </button>
+            <button class="history-btn-close" id="closeHistoryBtn" title="Close history drawer">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="history-list" id="historyList">
+          <!-- Empty State by default -->
+          <div class="history-empty" id="historyEmpty">
+            <i class="fa-solid fa-calculator"></i>
+            <p>No calculations yet</p>
+            <small>Your calculation tape will appear here</small>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Keyboard Shortcuts Hint Footer -->
+      <footer class="calculator-footer">
+        <button class="shortcuts-toggle-btn" id="shortcutsBtn">
+          <i class="fa-regular fa-keyboard"></i> Keyboard Shortcuts
+        </button>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-regular fa-keyboard"></i> Keyboard Shortcuts</h3>
+        <button class="modal-close-btn" id="closeShortcutsBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><kbd>0</kbd> - <kbd>9</kbd><span>Numbers</span></div>
+          <div class="shortcut-item"><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd><span>Operators</span></div>
+          <div class="shortcut-item"><kbd>Enter</kbd> or <kbd>=</kbd><span>Calculate Result</span></div>
+          <div class="shortcut-item"><kbd>Backspace</kbd><span>Delete Last Character</span></div>
+          <div class="shortcut-item"><kbd>Esc</kbd> or <kbd>c</kbd><span>Clear All</span></div>
+          <div class="shortcut-item"><kbd>(</kbd> <kbd>)</kbd><span>Parentheses</span></div>
+          <div class="shortcut-item"><kbd>%</kbd><span>Percentage</span></div>
+          <div class="shortcut-item"><kbd>^</kbd><span>Power (x^y)</span></div>
+          <div class="shortcut-item"><kbd>s</kbd> / <kbd>c</kbd> / <kbd>t</kbd><span>sin / cos / tan</span></div>
+          <div class="shortcut-item"><kbd>p</kbd> / <kbd>e</kbd><span>π / Euler's e</span></div>
+          <div class="shortcut-item"><kbd>l</kbd> / <kbd>n</kbd><span>log10 / ln</span></div>
+          <div class="shortcut-item"><kbd>r</kbd><span>Square Root (√)</span></div>
+          <div class="shortcut-item"><kbd>h</kbd><span>Toggle History</span></div>
+          <div class="shortcut-item"><kbd>m</kbd><span>Toggle Mode</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="calculator.js"></script>
+</body>
+</html>
